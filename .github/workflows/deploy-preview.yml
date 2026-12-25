@@ -1,0 +1,42 @@
+name: Deploy isolated equipment preview
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: equipment-preview-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout equipment test branch
+        uses: actions/checkout@v4
+        with:
+          repository: chiuqmo001-a11y/maple-world-offline
+          ref: equipment-system-fixed-v1
+          path: site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload test game
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publish isolated preview
+        id: deployment
+        uses: actions/deploy-pages@v4
